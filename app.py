@@ -170,8 +170,10 @@ div[data-testid="stBottomBlockContainer"] {
 }
 
 /* perbaiki avatar kotak hitam */
-div[data-testid="stChatMessage"] img,
-div[data-testid="stChatMessage"] [data-testid^="chatAvatarIcon"] {
+div[data-testid="stChatMessage"] > div:first-child,
+div[data-testid="stChatMessage"] > div:first-child > div,
+div[data-testid="stChatMessage"] [data-testid^="chatAvatarIcon"],
+div[data-testid="stChatMessage"] [data-testid^="stChatMessageAvatar"] {
     background: #E9F5EE !important;
     color: #1B4332 !important;
     border-radius: 10px !important;
@@ -245,6 +247,19 @@ KATA_SAPAAN = {
     "assalamualaikum", "salam", "permisi", "selamat", "pagi", "siang", "sore", "malam",
 }
 KATA_TERIMA_KASIH = {"terima", "kasih", "makasih", "thanks", "thank", "tq", "thx", "nuhun"}
+KATA_TOPIK = {
+    "hamil", "kehamilan", "bumil", "janin", "bayi", "debay", "trimester",
+    "kandungan", "rahim", "persalinan", "melahirkan", "lahiran", "kontraksi",
+    "keguguran", "mual", "muntah", "ngidam", "usg", "bidan", "dokter", "periksa",
+    "folat", "kalsium", "protein", "vitamin", "nutrisi", "gizi", "suplemen", "asi",
+    "nifas", "menstruasi", "haid", "telat", "keputihan", "flek", "pendarahan",
+    "kram", "pusing", "lemas", "mules", "punggung", "pinggang", "perut", "kembung",
+    "bengkak", "insomnia", "sesar", "caesar", "normal", "imunisasi", "vaksin",
+    "kb", "promil", "testpack", "obat", "keluhan", "sakit", "nyeri", "gerak", "tendang",
+    "berat", "badan", "darah", "tensi", "anemia", "gula", "lambung", "asam", "demam",
+    "batuk", "flu", "pilek", "alergi", "kopi", "teh", "susu", "olahraga", "senam",
+    "seks", "hubungan", "intim", "skincare", "kafein", "tidur", "stres", "gigi", "kulit",
+}
 KATA_UMUM = {
     "hari", "bagaimana", "gimana", "gmn", "apa", "kenapa", "mengapa", "siapa",
     "dimana", "dmn", "kapan", "kpn", "berapa", "brp", "sekarang", "besok",
@@ -319,9 +334,10 @@ def cari_jawaban(pertanyaan, model, min_sim=0.25):
     vec = model["retrieval_vectorizer"]
     vocab = vec.vocabulary_
 
-    # hindari salah cocok kalau yg masuk cuma kata umum/tanya
+    # cek apakah pertanyaan mengandung topik kehamilan/kesehatan
+    ada_topik = any(k in KATA_TOPIK for k in kata_raw) or any(k in KATA_TOPIK for k in teks_bersih.split())
     kata_relevan = [k for k in teks_bersih.split() if k in vocab and k not in KATA_UMUM]
-    if not kata_relevan:
+    if not kata_relevan or (not ada_topik and len(kata_raw) <= 6):
         return {
             "jawaban": "Maaf, pertanyaan itu di luar topik kehamilan atau belum ada di dataset kami. Coba tanya seputar keluhan, nutrisi janin, USG, atau persalinan.",
             "tag": "unknown",
