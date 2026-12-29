@@ -149,15 +149,61 @@ div[data-testid="stChatMessage"] li {
     border-radius: 999px;
 }
 
+/* samakan warna bar atas & bawah dengan tema terang */
+header[data-testid="stHeader"],
+header[data-testid="stHeader"] > div {
+    background: #F3F8F5 !important;
+    color: #1B4332 !important;
+}
+header[data-testid="stHeader"] button,
+header[data-testid="stHeader"] svg,
+header[data-testid="stHeader"] a {
+    color: #1B4332 !important;
+    fill: #1B4332 !important;
+}
+
+div[data-testid="stBottom"],
+div[data-testid="stBottom"] > div,
+div[data-testid="stBottomBlockContainer"] {
+    background: #F7FAF8 !important;
+    border-top: 1px solid #E2ECE6 !important;
+}
+
+/* perbaiki avatar kotak hitam */
+div[data-testid="stChatMessage"] img,
+div[data-testid="stChatMessage"] [data-testid^="chatAvatarIcon"] {
+    background: #E9F5EE !important;
+    color: #1B4332 !important;
+    border-radius: 10px !important;
+}
+
+/* perbaiki kotak ketik & teks placeholder */
+div[data-testid="stChatInput"],
+div[data-testid="stChatInput"] > div {
+    background-color: #FFFFFF !important;
+    border-radius: 16px !important;
+}
+div[data-testid="stChatInput"] > div {
+    border: 1.5px solid #B7D4C3 !important;
+    box-shadow: 0 4px 14px rgba(27, 67, 50, 0.08) !important;
+}
 div[data-testid="stChatInput"] textarea {
     background-color: #FFFFFF !important;
     color: #1A2E25 !important;
+    caret-color: #1B4332 !important;
 }
-div[data-testid="stChatInput"] > div {
-    border-radius: 16px !important;
-    border: 1.5px solid #B7D4C3 !important;
-    background-color: #FFFFFF !important;
-    box-shadow: 0 6px 20px rgba(27, 67, 50, 0.08) !important;
+div[data-testid="stChatInput"] textarea::placeholder {
+    color: #5C7367 !important;
+    opacity: 1 !important;
+}
+div[data-testid="stChatInput"] button {
+    background-color: #1B4332 !important;
+    color: #FFFFFF !important;
+    border-radius: 10px !important;
+}
+div[data-testid="stChatInput"] button svg {
+    fill: #FFFFFF !important;
+    color: #FFFFFF !important;
 }
 
 .sidebar-card {
