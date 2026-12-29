@@ -34,6 +34,11 @@ GREETING_WORDS = {
 }
 
 THANKS_WORDS = {"terima", "kasih", "makasih", "thanks", "thank", "tq", "thx", "nuhun"}
+GENERIC_WORDS = {
+    "hari", "bagaimana", "gimana", "gmn", "apa", "kenapa", "mengapa", "siapa",
+    "dimana", "dmn", "kapan", "kpn", "berapa", "brp", "sekarang", "besok",
+    "kemarin", "tadi", "orang", "bikin", "buat", "tahu", "tau", "bisa", "boleh", "cara"
+}
 
 
 def simple_stem_id(word: str) -> str:
@@ -69,7 +74,7 @@ def load_model(path: str = "chatbot_alodokter_model.pkl"):
         return pickle.load(f)
 
 
-def jawab_chatbot(query: str, bundle: dict, min_similarity: float = 0.12) -> dict:
+def jawab_chatbot(query: str, bundle: dict, min_similarity: float = 0.25) -> dict:
     raw_words = re.sub(r"[^a-z\s]", " ", query.lower()).split()
 
     if raw_words and len(raw_words) <= 4 and all(
@@ -109,6 +114,22 @@ def jawab_chatbot(query: str, bundle: dict, min_similarity: float = 0.12) -> dic
 
     vectorizer = bundle["retrieval_vectorizer"]
     tfidf_matrix = bundle["tfidf_matrix"]
+    # Pastikan minimal ada 1 kata kunci bermakna (bukan hanya kata tanya/umum) yang dikenal model
+    vocab = vectorizer.vocabulary_
+    meaningful_hits = [
+        tok for tok in clean_q.split()
+        if tok in vocab and tok not in GENERIC_WORDS
+    ]
+    if not meaningful_hits:
+        return {
+            "jawaban": "Maaf, pertanyaan tersebut di luar topik kehamilan atau belum ditemukan jawabannya di basis data kami. Silakan tanyakan seputar keluhan, nutrisi janin, USG, atau persalinan.",
+            "tag": "unknown",
+            "score": 0.0,
+            "dokter": "-",
+            "judul_ref": "",
+            "url": "",
+        }
+
     q_vec = vectorizer.transform([clean_q])
 
     if q_vec.nnz == 0:
